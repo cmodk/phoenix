@@ -14,7 +14,7 @@ spec:
       serverSideApply: true
   destination:
     server: https://kubernetes.default.svc
-    namespace: k8ssandra-operator-system # Replace with your target namespace
+    namespace: k8ssandra-operator
   syncPolicy:
     automated:
       prune: true
