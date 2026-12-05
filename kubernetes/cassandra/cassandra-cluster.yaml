@@ -1,0 +1,72 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: cassandra
+
+---
+
+apiVersion: k8ssandra.io/v1alpha1
+kind: K8ssandraCluster
+metadata:
+  name: phoenix-cassandra-cluster
+  namespace: k8ssandra-operator
+spec:
+  auth: false
+  cassandra:
+    serverVersion: "5.0.2"
+    clusterName: "Phoenix Cluster"
+    storageConfig:
+      cassandraDataVolumeClaimSpec:
+        storageClassName: local-cassandra-storage
+        accessModes:
+          - ReadWriteOnce
+        resources:
+          requests:
+            storage: 5Gi
+    config:
+      jvmOptions:
+        heapSize: 512M
+    datacenters:
+      - metadata:
+          name: dc1
+        size: 3
+---
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: local-cassandra-storage
+provisioner: rancher.io/local-path # Or your specific local storage provisioner plugin
+volumeBindingMode: WaitForFirstConsumer
+reclaimPolicy: Retain
+parameters:
+  nodePath: /k8s/cassandra
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: local-path-config
+  namespace: local-path-storage # Update to match your local-path namespace if different (e.g., kube-system)
+data:
+  config.json: |-
+    {
+      "nodePathMap": [
+        {
+          "node": "lenovo1",
+          "paths": [
+            "/k8s/cassandra"
+          ]
+        },
+        {
+          "node": "lenovo2",
+          "paths": [
+            "/k8s/cassandra"
+          ]
+        },
+        {
+          "node": "lenovo3",
+          "paths": [
+            "/k8s/cassandra"
+          ]
+      }
+      ]
+    }
