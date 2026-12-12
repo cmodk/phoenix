@@ -25,6 +25,10 @@ spec:
                 operator: In
                 values:
                 - amd64
+              - key: scylladb
+                operator: In
+                values:
+                - "true"
       containers:
         - name: scylladb
           image: scylladb/scylla:6.2
